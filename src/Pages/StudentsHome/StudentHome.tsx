@@ -19,6 +19,7 @@ import { showError } from "../../Helpers/Alerts";
 import MpLogo from "../../assets/MP_RGB_HANDSHAKE_color_horizontal.svg";
 import { ChristmasCardDecor } from "../../Components/StudentsHome/ChristmasCardDecor";
 import AnilloStudentHome from "../../assets/Navidad/AnilloStudentHome.svg";
+import eeSantaStudentHome from "../../assets/Navidad/eeSantaStudentHome.jpg";
 
 export const StudentHome = ({ currentUser }: { currentUser: any }) => {
     const [loadingMP, setLoadingMP] = useState<number | null>(null);
@@ -467,7 +468,7 @@ export const StudentHome = ({ currentUser }: { currentUser: any }) => {
             
             <div className="px-4 space-y-6">
                 {/* FRASE MOTIVADORA DEL DÍA */}
-            <div className={`${AppStyles.glassCard.replace("bg-gray-900/80", "bg-black/50")} relative overflow-visible border-green-500/20 shadow-lg shadow-green-500/20`}>
+            <div className={`${AppStyles.glassCard.replace("bg-gray-900/80", "bg-black/50")} relative overflow-visible border-green-500/20 shadow-lg shadow-green-500/20 mb-20`}>
                 <ChristmasCardDecor variant="frase" />
                 <div className="flex flex-col gap-4 relative z-10">
                     <div className="flex items-start gap-3">
@@ -502,6 +503,20 @@ export const StudentHome = ({ currentUser }: { currentUser: any }) => {
                 </div>
                 <div className="absolute -bottom-6 -right-6 w-24 h-24 bg-blue-500/10 rounded-full blur-2xl pointer-events-none"></div>
             </div>
+
+            <img
+                src={eeSantaStudentHome}
+                alt="eeSantaStudentHome"
+                className="absolute -bottom-10 left-0 w-94 h-94 z-2 pointer-events-none"
+                style={{
+                    WebkitMaskImage:
+                        "linear-gradient(to bottom, transparent 0%, black 30%, black 100%, transparent 100%)",
+                    WebkitMaskComposite: "source-in",
+                    maskImage:
+                        "linear-gradient(to bottom, transparent 0%, black 40%, black 100%, transparent 100%)",
+                    maskComposite: "intersect",
+                }}
+            />
 
             {/* MODAL DEL ESCÁNER DE CÁMARA */}
             {isScannerOpen && createPortal(

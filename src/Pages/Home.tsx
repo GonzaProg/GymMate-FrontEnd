@@ -22,6 +22,8 @@ import { BackgroundLayout } from "../Components/BackgroundLayout";
 import { NavbarSuperior } from "../Components/Mobile/NavbarSuperior";
 import { ChristmasCardDecor } from "../Components/StudentsHome/ChristmasCardDecor";
 import { StatsGrid } from "../Components/Dashboard/StatsGrid";
+import { ChristmasWelcomeBannerDecor } from "../Components/Dashboard/ChristmasDashboardDecor";
+import FondoInicioHomePC from "../assets/Navidad/FondoInicioHomePC.jpg";
 import { CloudinaryApi } from "../Helpers/Cloudinary/Cloudinary";
 import { getCurrentAppVersion, isVersionOutdated } from "../Config/AppVersion";
 
@@ -233,6 +235,7 @@ export const Home = () => {
           )}
           <div className="bg-gradient-to-r from-gray-900 to-green-900 p-8 rounded-3xl border border-white/10 shadow-2xl relative overflow-hidden">
             <div className="absolute top-0 right-0 w-64 h-64 bg-green-500/10 rounded-full blur-3xl -mr-16 -mt-16"></div>
+            <ChristmasWelcomeBannerDecor />
 
             <h2 className="text-3xl font-bold text-white relative z-10">
               Hola, <span className="text-green-400">{currentUser?.nombre}</span> 👋
@@ -390,6 +393,15 @@ export const Home = () => {
             </div>
           </aside>
           <main className="flex-1 flex flex-col h-screen overflow-hidden relative">
+            {activeTab === "Inicio" && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 z-0 pointer-events-none bg-cover bg-center bg-no-repeat opacity-55"
+                style={{ backgroundImage: `url(${FondoInicioHomePC})` }}
+              >
+                <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/20 to-black/50" />
+              </div>
+            )}
             <div className={`flex-1 p-8 relative z-10 ${AppStyles.customScrollbar}`}>
               {renderAdminContent()}
             </div>
