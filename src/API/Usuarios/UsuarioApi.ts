@@ -20,6 +20,7 @@ export interface AlumnoDTO {
     dni: string;            
     nombre: string;
     apellido: string;
+    caracteristica?: string;
     telefono?: string;      
     gmail?: string;
     fechaNacimiento?: string; 
@@ -41,6 +42,7 @@ export interface UpdateProfileDTO {
     dni: string;
     apellido: string;
     fotoPerfil: string;
+    caracteristica?: string;
     telefono?: string;       
     gmail?: string;
     fechaNacimiento?: string; 

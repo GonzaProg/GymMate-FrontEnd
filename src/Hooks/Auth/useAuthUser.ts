@@ -6,6 +6,7 @@ export interface User {
     dni: string;
     nombre?: string;
     apellido?: string;
+    caracteristica?: string;
     telefono?: string;
     fechaNacimiento?: string;
     email?: string;

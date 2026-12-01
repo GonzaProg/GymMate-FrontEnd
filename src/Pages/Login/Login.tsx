@@ -11,17 +11,17 @@ import { Link, useNavigate } from "react-router-dom";
 import { PlanExpiredModal } from "../../Components/Planes/PlanExpiredModal"; 
 import { GymCodeModal } from "../../Components/GymCodeModal/GymCodeModal"; 
 import { useGymConfig } from "../../Context/GymConfigContext";
-import { Rocket, AlertTriangle, Dumbbell } from "lucide-react";
+import { Rocket, AlertTriangle, Dumbbell, Eye, EyeOff } from "lucide-react";
 import logoPlayStore from "../../assets/LogoDescargaPlayStore.png";
 import logoAppStore from "../../assets/LogoDescargaAppStore.png";
 import { Capacitor } from "@capacitor/core";
+import { sanitizeAreaCode, sanitizePhoneNumber } from "../../Helpers/PhoneUtils";
 
 export const Login = () => {
   // Estado para alternar vistas
   const [isRegistering, setIsRegistering] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [showGymCodeModal, setShowGymCodeModal] = useState(false);
-  const [areaCode, setAreaCode] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
   const navigate = useNavigate();
 
   // --- HOOK LOGIN ---
@@ -98,12 +98,11 @@ export const Login = () => {
                                 placeholder="Característica" 
                                 type="tel" 
                                 maxLength={4}
-                                value={areaCode} 
+                                value={formData.caracteristica} 
                                 onChange={(e) => {
                                     // Quita caracteres no numéricos y el 0 inicial (ej: 0343 -> 343, 011 -> 11)
-                                    const val = e.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 4);
-                                    setAreaCode(val);
-                                    handleChange({ target: { name: 'telefono', value: `${val}${phoneNumber}` } } as any);
+                                    const val = sanitizeAreaCode(e.target.value);
+                                    handleChange({ target: { name: 'caracteristica', value: val } } as React.ChangeEvent<HTMLInputElement>);
                                 }} 
                                 className={`${LoginStyles.inputDark.replace("p-3", "")} w-20 text-center`} 
                             />
@@ -111,15 +110,11 @@ export const Login = () => {
                                 placeholder="Número" 
                                 type="tel" 
                                 maxLength={10}
-                                value={phoneNumber} 
+                                value={formData.telefono} 
                                 onChange={(e) => {
                                     // Permite 6, 7 u 8 dígitos según característica (4+6, 3+7 o 2+8) y quita el 15 inicial si lo escriben
-                                    let val = e.target.value.replace(/\D/g, '').slice(0, 10);
-                                    if (val.startsWith('15') && areaCode.length + val.length === 12) {
-                                        val = val.slice(2);
-                                    }
-                                    setPhoneNumber(val);
-                                    handleChange({ target: { name: 'telefono', value: `${areaCode}${val}` } } as any);
+                                    const val = sanitizePhoneNumber(e.target.value, formData.caracteristica);
+                                    handleChange({ target: { name: 'telefono', value: val } } as React.ChangeEvent<HTMLInputElement>);
                                 }} 
                                 className={`${LoginStyles.inputDark} flex-1`} 
                             />
@@ -187,14 +182,31 @@ export const Login = () => {
 
                 <div>
                     <label className={LoginStyles.label}>Contraseña</label>
-                    <Input 
-                        type="password" 
-                        placeholder="••••••••" 
-                        value={password} 
-                        onChange={handlePasswordChange} 
-                        required 
-                        className={LoginStyles.inputDark} 
-                    />
+                    <div className="relative">
+                        <Input 
+                            type={showPassword ? "text" : "password"} 
+                            placeholder="••••••••" 
+                            value={password} 
+                            onChange={handlePasswordChange} 
+                            required 
+                            className={`${LoginStyles.inputDark} pr-12 [&::-ms-reveal]:hidden [&::-ms-clear]:hidden`} 
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            onKeyDown={(e) => { if (e.key === "Enter") e.stopPropagation(); }}
+                            aria-label={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
+                            aria-pressed={showPassword}
+                            title={showPassword ? "Ocultar contraseña" : "Ver contraseña"}
+                            className={`absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg border transition-all duration-200 active:scale-95 cursor-pointer ${
+                                showPassword
+                                    ? "bg-green-500/15 border-green-500/40 text-green-400 shadow-[0_0_10px_rgba(34,197,94,0.2)] hover:bg-green-500/25"
+                                    : "bg-gray-800/60 border-cyan-500/30 text-cyan-400/80 hover:text-cyan-300 hover:bg-cyan-500/15 hover:border-cyan-400/50"
+                            }`}
+                        >
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                    </div>
                 </div>
 
                 <div className="flex items-center gap-2">
