@@ -1,5 +1,6 @@
 import { type DashboardMetrics } from "../../API/Dashboard/DashboardApi";
 import { Users, FileText, Dumbbell, TrendingUp } from "lucide-react";
+import { ChristmasStatDecor, type DashboardStatChristmasVariant } from "./ChristmasDashboardDecor";
 
 interface Props {
     metrics: DashboardMetrics;
@@ -10,7 +11,7 @@ export const StatsGrid = ({ metrics, userRole }: Props) => {
     const isEntrenador = userRole === 'Entrenador';
     
     return (
-        <div className={`grid gap-6 mt-8 ${isEntrenador ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'}`}>
+        <div className={`grid gap-6 mt-8 mx-auto auto-rows-fr ${isEntrenador ? 'grid-cols-1 md:grid-cols-2 max-w-2xl' : 'grid-cols-1 max-w-md'}`}>
             
             {/* CARD 1: Alumnos Activos - Solo para Entrenador */}
             {isEntrenador && (
@@ -19,7 +20,8 @@ export const StatsGrid = ({ metrics, userRole }: Props) => {
                     value={metrics.alumnosActivos} 
                     total={metrics.alumnosTotales}
                     icon={<Users className="w-6 h-6 text-white" />} 
-                    color="from-green-500 to-emerald-600" 
+                    color="from-green-500 to-emerald-600"
+                    decorVariant="tree"
                 />
             )}
 
@@ -29,7 +31,8 @@ export const StatsGrid = ({ metrics, userRole }: Props) => {
                     title="Rutinas Totales" 
                     value={metrics.rutinasTotales} 
                     icon={<FileText className="w-6 h-6 text-white" />} 
-                    color="from-blue-500 to-cyan-600" 
+                    color="from-blue-500 to-cyan-600"
+                    decorVariant="snowman"
                 />
             )}
 
@@ -38,7 +41,8 @@ export const StatsGrid = ({ metrics, userRole }: Props) => {
                 title="Ejercicios" 
                 value={metrics.ejerciciosTotales} 
                 icon={<Dumbbell className="w-6 h-6 text-white" />} 
-                color="from-purple-500 to-violet-600" 
+                color="from-purple-500 to-violet-600"
+                decorVariant="gifts"
             />
 
             {/* CARD 4: Eficiencia - Solo para Entrenador */}
@@ -47,7 +51,8 @@ export const StatsGrid = ({ metrics, userRole }: Props) => {
                     title="Ratio Activos" 
                     value={`${Math.round((metrics.alumnosActivos! / (metrics.alumnosTotales! || 1)) * 100)}%`} 
                     icon={<TrendingUp className="w-6 h-6 text-white" />} 
-                    color="from-orange-500 to-amber-600" 
+                    color="from-orange-500 to-amber-600"
+                    decorVariant="bells"
                 />
             )}
         </div>
@@ -55,11 +60,28 @@ export const StatsGrid = ({ metrics, userRole }: Props) => {
 };
 
 // Subcomponente de Tarjeta con diseño Glassmorphism + Gradiente
-const StatCard = ({ title, value, icon, color, total }: any) => (
-    <div className="relative group overflow-hidden rounded-2xl p-6 bg-gray-900/60 border border-white/5 backdrop-blur-xl transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:border-white/10">
+const StatCard = ({
+    title,
+    value,
+    icon,
+    color,
+    total,
+    decorVariant,
+}: {
+    title: string;
+    value: string | number | undefined;
+    icon: React.ReactNode;
+    color: string;
+    total?: number;
+    decorVariant: DashboardStatChristmasVariant;
+}) => (
+    <div className="relative h-full group overflow-hidden rounded-2xl p-6 bg-gray-900/60 border border-white/5 backdrop-blur-xl transition-all duration-300 hover:scale-[1.02] hover:shadow-2xl hover:border-white/10">
 
         {/* Fondo Gradiente Sutil */}
         <div className={`absolute inset-0 bg-gradient-to-br ${color} opacity-5 group-hover:opacity-10 transition-opacity`}></div>
+
+        {/* Decoración navideña ilustrada */}
+        <ChristmasStatDecor variant={decorVariant} />
         
         {/* Glow lateral */}
         <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${color}`}></div>

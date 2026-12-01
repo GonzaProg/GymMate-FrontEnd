@@ -97,10 +97,17 @@ export const CloudinaryApi = {
     },
 
     delete: async (url: string, resourceType: 'image' | 'video' = 'image') => {
-        if (!url || !url.includes("cloudinary.com")) return;
+        if (!url || !url.trim()) return;
+
+        const trimmed = url.trim();
+        const targetUrl = trimmed.startsWith("http")
+            ? trimmed
+            : CloudinaryApi.getUrl(trimmed);
+
+        if (!targetUrl || !targetUrl.includes("cloudinary.com")) return;
 
         try {
-            await api.post('/cloudinary/delete', { url, type: resourceType });
+            await api.post('/cloudinary/delete', { url: targetUrl, type: resourceType });
         } catch (error) {
             console.error("Error eliminando archivo antiguo:", error);
         }

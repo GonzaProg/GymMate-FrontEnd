@@ -14,6 +14,7 @@ export const useRegister = (onSuccess: () => void) => {
         apellido: "",
         contraseña: "",
         confirmarContrasena: "",
+        caracteristica: "",
         telefono: "",
         gmail: "",
         fechaNacimiento: ""
@@ -22,7 +23,7 @@ export const useRegister = (onSuccess: () => void) => {
     const [loading, setLoading] = useState(false);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        setFormData({ ...formData, [e.target.name]: e.target.value });
+        setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     };
 
     const handleRegister = async (e: React.FormEvent) => {
@@ -34,12 +35,14 @@ export const useRegister = (onSuccess: () => void) => {
         if (!formData.fechaNacimiento) {
             return showError("⚠️ Falta completar la fecha de nacimiento.");
         }
-        if (!formData.telefono) {
-            return showError("⚠️ Falta completar el número de teléfono.");
+        const carLimpia = formData.caracteristica.replace(/\D/g, '').replace(/^0+/, '');
+        const telLimpio = formData.telefono.replace(/\D/g, '');
+        if (!carLimpia || !telLimpio) {
+            return showError("⚠️ Falta completar la característica y el número de teléfono.");
         }
-        const soloDigitosTel = formData.telefono.replace(/\D/g, '').replace(/^0+/, '');
-        if (soloDigitosTel.length < 10 || soloDigitosTel.length > 13) {
-            return showError("⚠️ El teléfono debe tener 10 dígitos (característica sin 0 + número sin 15). Ej: 3434527343 o 3445458425.");
+        const soloDigitosTel = `${carLimpia}${telLimpio}`;
+        if (carLimpia.length < 2 || soloDigitosTel.length < 10 || soloDigitosTel.length > 13) {
+            return showError("⚠️ El teléfono debe tener 10 dígitos (característica sin 0 + número sin 15). Ej: 343 4527343 o 3445 458425.");
         }
         if (formData.gmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.gmail)) {
             return showError("⚠️ El correo electrónico no tiene un formato válido.");
@@ -47,9 +50,11 @@ export const useRegister = (onSuccess: () => void) => {
         
         setLoading(true);
         try {
-            // Preparamos el DTO
+            // Preparamos el DTO enviando característica y número por separado
             const payload = {
                 ...formData,
+                caracteristica: carLimpia,
+                telefono: telLimpio,
                 rol: "Alumno",
                 codigoGym: gymCode // Enviamos el código del gym configurado en la PC
             };

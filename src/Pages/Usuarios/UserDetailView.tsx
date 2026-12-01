@@ -3,8 +3,15 @@ import { Card } from "../../Components/UI/Card";
 import { UsuarioApi, type AlumnoDTO } from "../../API/Usuarios/UsuarioApi";
 import { Zap, FileText, Pencil, Check, X, Loader2 } from "lucide-react";
 import { useState } from "react";
+import { Input } from "../../Components/UI/Input";
 import { FullUserPaymentHistory } from "./FullUserPaymentHistory";
 import { showError } from "../../Helpers/Alerts";
+import {
+    formatPhoneDisplay,
+    sanitizeAreaCode,
+    sanitizePhoneNumber,
+    splitArgentinePhone
+} from "../../Helpers/PhoneUtils";
 
 export const UserDetailView = ({ user: initialUser, onBack }: { user: AlumnoDTO, onBack: () => void }) => {
     const [user, setUser] = useState<AlumnoDTO>(initialUser);
@@ -13,8 +20,10 @@ export const UserDetailView = ({ user: initialUser, onBack }: { user: AlumnoDTO,
     const hasActivePlan = user.userPlans?.some(up => isPlanActuallyActive(up.fechaVencimiento, up.activo));
     const [showHistory, setShowHistory] = useState(false);
 
+    const initialPhone = splitArgentinePhone(user.caracteristica, user.telefono);
     const [isEditing, setIsEditing] = useState(false);
-    const [editTelefono, setEditTelefono] = useState(user.telefono || '');
+    const [editCaracteristica, setEditCaracteristica] = useState(initialPhone.areaCode);
+    const [editTelefono, setEditTelefono] = useState(initialPhone.phoneNumber);
     const [editGmail, setEditGmail] = useState(user.gmail || '');
     const [saving, setSaving] = useState(false);
 
@@ -24,6 +33,22 @@ export const UserDetailView = ({ user: initialUser, onBack }: { user: AlumnoDTO,
             return;
         }
 
+        const carLimpia = sanitizeAreaCode(editCaracteristica);
+        const telLimpio = sanitizePhoneNumber(editTelefono, carLimpia);
+        const tieneAlgunCampoTel = Boolean(carLimpia || telLimpio);
+
+        if (tieneAlgunCampoTel) {
+            if (!carLimpia || !telLimpio) {
+                showError("⚠️ Completa tanto la característica como el número de teléfono.");
+                return;
+            }
+            const totalDigitos = `${carLimpia}${telLimpio}`.length;
+            if (carLimpia.length < 2 || totalDigitos < 10 || totalDigitos > 13) {
+                showError("⚠️ El teléfono debe tener 10 dígitos (característica sin 0 + número sin 15). Ej: 3445 458767 o 343 4527343.");
+                return;
+            }
+        }
+
         setSaving(true);
         try {
             const res = await UsuarioApi.update(user.id, {
@@ -31,11 +56,15 @@ export const UserDetailView = ({ user: initialUser, onBack }: { user: AlumnoDTO,
                 apellido: user.apellido,
                 dni: user.dni,
                 fotoPerfil: user.fotoPerfil || '',
-                telefono: editTelefono,
+                caracteristica: carLimpia,
+                telefono: telLimpio,
                 gmail: editGmail,
                 fechaNacimiento: user.fechaNacimiento
             });
-            setUser({ ...user, telefono: res.telefono, gmail: res.gmail });
+            setUser({ ...user, caracteristica: res.caracteristica, telefono: res.telefono, gmail: res.gmail });
+            const savedPhone = splitArgentinePhone(res.caracteristica, res.telefono);
+            setEditCaracteristica(savedPhone.areaCode);
+            setEditTelefono(savedPhone.phoneNumber);
             setIsEditing(false);
         } catch (error: any) {
             showError(error.response?.data?.error || "Error al actualizar datos");
@@ -74,21 +103,37 @@ export const UserDetailView = ({ user: initialUser, onBack }: { user: AlumnoDTO,
                                 <span className="text-white font-mono text-base">{user.dni}</span>
                             </div>
                             
-                            <div className="flex justify-between items-center text-sm">
+                            <div className={isEditing ? "flex flex-col gap-1.5 text-sm" : "flex justify-between items-center text-sm"}>
                                 <span className="text-gray-500">Teléfono</span>
                                 {isEditing ? (
-                                    <div className="flex flex-col items-end">
-                                        <input 
-                                            type="tel"
-                                            value={editTelefono}
-                                            onChange={(e) => setEditTelefono(e.target.value.replace(/\D/g, ''))}
-                                            className={`${AppStyles.inputDark} w-40 text-right h-8 py-1 px-2`}
-                                            placeholder="Ej: 3445123456"
-                                        />
-                                        <span className="text-[11px] text-gray-500 mt-1">Sin espacios, ni 15, con caract.</span>
+                                    <div>
+                                        <div className="flex items-center gap-2">
+                                            <span className="shrink-0 px-1.5 text-gray-400 font-medium">+54</span>
+                                            <div className="w-20 shrink-0">
+                                                <Input
+                                                    placeholder="Caract."
+                                                    type="tel"
+                                                    maxLength={4}
+                                                    value={editCaracteristica}
+                                                    onChange={(e) => setEditCaracteristica(sanitizeAreaCode(e.target.value))}
+                                                    className={`${AppStyles.inputDark} !py-1.5 !px-2 text-center text-sm`}
+                                                />
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <Input
+                                                    placeholder="Número"
+                                                    type="tel"
+                                                    maxLength={10}
+                                                    value={editTelefono}
+                                                    onChange={(e) => setEditTelefono(sanitizePhoneNumber(e.target.value, editCaracteristica))}
+                                                    className={`${AppStyles.inputDark} !py-1.5 !px-2 text-sm`}
+                                                />
+                                            </div>
+                                        </div>
+                                        <span className="text-[11px] text-gray-400 mt-1 block">Sin 0 ni 15 (10 dígitos). Ej: 3445 458767 o 343 4527343</span>
                                     </div>
                                 ) : (
-                                    <span className="text-white text-base">{user.telefono || '-'}</span>
+                                    <span className="text-white text-base">{formatPhoneDisplay(user.caracteristica, user.telefono) || '-'}</span>
                                 )}
                             </div>
                             
@@ -114,7 +159,9 @@ export const UserDetailView = ({ user: initialUser, onBack }: { user: AlumnoDTO,
                                     <button 
                                         onClick={() => {
                                             setIsEditing(false);
-                                            setEditTelefono(user.telefono || '');
+                                            const resetPhone = splitArgentinePhone(user.caracteristica, user.telefono);
+                                            setEditCaracteristica(resetPhone.areaCode);
+                                            setEditTelefono(resetPhone.phoneNumber);
                                             setEditGmail(user.gmail || '');
                                         }}
                                         disabled={saving}

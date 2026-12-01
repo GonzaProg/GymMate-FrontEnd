@@ -4,6 +4,7 @@ import { UsuarioApi, type UpdateProfileDTO } from "../../API/Usuarios/UsuarioApi
 import { showSuccess, showError, showConfirmDelete } from "../../Helpers/Alerts";
 import { CloudinaryApi } from "../../Helpers/Cloudinary/Cloudinary"; 
 import { useLogout } from "../Login/useLogout"; // Importar hook de logout para eliminar cuenta
+import { splitArgentinePhone } from "../../Helpers/PhoneUtils";
 
 export const useProfile = () => {
   const { currentUser } = useAuthUser();
@@ -25,6 +26,7 @@ export const useProfile = () => {
     dni: "",
     apellido: "",
     fotoPerfil: "",
+    caracteristica: "",
     telefono: "",         
     gmail: "",
     fechaNacimiento: ""   
@@ -47,12 +49,18 @@ export const useProfile = () => {
           fechaFormateada = new Date(displayUser.fechaNacimiento).toISOString().split('T')[0];
       }
 
+      const { areaCode, phoneNumber } = splitArgentinePhone(
+        displayUser.caracteristica,
+        displayUser.telefono
+      );
+
       setEditForm({
         nombre: displayUser.nombre || "",
         dni: displayUser.dni || "", 
         apellido: displayUser.apellido || "", 
         fotoPerfil: displayUser.fotoPerfil || "",
-        telefono: displayUser.telefono || "",           
+        caracteristica: areaCode,
+        telefono: phoneNumber,           
         gmail: displayUser.gmail || "",
         fechaNacimiento: fechaFormateada            
       });
@@ -80,6 +88,20 @@ export const useProfile = () => {
 
     if (editForm.gmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editForm.gmail)) {
         return showError("⚠️ El correo electrónico no tiene un formato válido.");
+    }
+
+    const carLimpia = (editForm.caracteristica || "").replace(/\D/g, "").replace(/^0+/, "");
+    const telLimpio = (editForm.telefono || "").replace(/\D/g, "");
+    const tieneAlgunCampoTel = Boolean(carLimpia || telLimpio);
+
+    if (tieneAlgunCampoTel) {
+        if (!carLimpia || !telLimpio) {
+            return showError("⚠️ Completa tanto la característica como el número de teléfono.");
+        }
+        const totalDigitos = `${carLimpia}${telLimpio}`.length;
+        if (carLimpia.length < 2 || totalDigitos < 10 || totalDigitos > 13) {
+            return showError("⚠️ El teléfono debe tener 10 dígitos (característica sin 0 + número sin 15). Ej: 3445 458767 o 343 4527343.");
+        }
     }
 
     setLoading(true);
@@ -112,13 +134,23 @@ export const useProfile = () => {
 
       const updatedDTO: UpdateProfileDTO = {
         ...editForm,
+        caracteristica: carLimpia,
+        telefono: telLimpio,
         fotoPerfil: finalImageUrl
       };
 
       const data = await UsuarioApi.update(localId, updatedDTO);
       
       const updatedUser = { ...displayUser, ...data };
-      localStorage.setItem("user", JSON.stringify(updatedUser));
+      if (localStorage.getItem("user")) {
+        localStorage.setItem("user", JSON.stringify(updatedUser));
+      }
+      if (sessionStorage.getItem("user")) {
+        sessionStorage.setItem("user", JSON.stringify(updatedUser));
+      }
+      if (!localStorage.getItem("user") && !sessionStorage.getItem("user")) {
+        localStorage.setItem("user", JSON.stringify(updatedUser));
+      }
       setDisplayUser(updatedUser);
       
       setIsEditingProfile(false);
