@@ -526,7 +526,7 @@ export const GymManagement = () => {
                       {removeFondo ? "Deshacer eliminación" : "Eliminar fondo actual"}
                     </button>
                   </div>
-                  <p className="text-xs text-gray-400">Eliminar el fondo actual solo lo elimina de mi DB pero no de cloudinary, eso debo eliminarlo manualmente.</p>
+                  <p className="text-xs text-gray-400">Al cambiar o eliminar el fondo actual, la imagen anterior se elimina automáticamente de Cloudinary.</p>
                 </div>
               </div>
 

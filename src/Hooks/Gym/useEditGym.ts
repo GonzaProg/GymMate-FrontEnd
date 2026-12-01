@@ -55,33 +55,32 @@ export const useEditGym = (onSuccess?: () => void) => {
         if (!nombre.trim() || !codigo.trim()) return showError("Campos obligatorios.");
 
         setLoading(true);
+        const previousLogoUrl = editingGym.logoUrl || "";
+        const previousFondoUrl = editingGym.fondoInicioCelularUrl || "";
+        let uploadedNewLogoUrl: string | null = null;
+        let uploadedNewFondoUrl: string | null = null;
+
         try {
-            let logoUrl = editingGym.logoUrl || "";
+            let logoUrl = previousLogoUrl;
 
-            // Subir nuevo logo si existe
+            // 1. Subir nuevo logo si existe
             if (selectedLogo) {
-                // 1. SI YA TENÍA LOGO, BORRARLO
-                if (editingGym.logoUrl) {
-                    await CloudinaryApi.delete(editingGym.logoUrl, 'image');
-                }
-
-                // 2. SUBIR NUEVO
-                logoUrl = await CloudinaryApi.upload(selectedLogo, 'logos');
+                uploadedNewLogoUrl = await CloudinaryApi.upload(selectedLogo, 'logos');
+                logoUrl = uploadedNewLogoUrl;
             }
 
-            let fondoInicioCelularUrl = editingGym.fondoInicioCelularUrl || null;
+            let fondoInicioCelularUrl: string | null = previousFondoUrl || null;
 
+            // 2. Resolver cambio o eliminación del fondo de inicio
             if (removeFondo) {
-                if (editingGym.fondoInicioCelularUrl) {
-                    await CloudinaryApi.delete(editingGym.fondoInicioCelularUrl, 'image');
-                }
                 fondoInicioCelularUrl = null;
             } else if (selectedFondo) {
-                // Si subimos uno nuevo, borramos el anterior si existía
-                if (editingGym.fondoInicioCelularUrl) {
-                    await CloudinaryApi.delete(editingGym.fondoInicioCelularUrl, 'image');
-                }
-                fondoInicioCelularUrl = await CloudinaryApi.upload(selectedFondo, 'fondoInicioCelular', `FondoInicioCelular/${nombre.trim()}`);
+                uploadedNewFondoUrl = await CloudinaryApi.upload(
+                    selectedFondo,
+                    'fondoInicioCelular',
+                    `FondoInicioCelular/${nombre.trim()}`
+                );
+                fondoInicioCelularUrl = uploadedNewFondoUrl;
             }
 
             const updateData: CreateUpdateGymDTO = {
@@ -91,12 +90,30 @@ export const useEditGym = (onSuccess?: () => void) => {
                 fondoInicioCelularUrl
             };
 
+            // 3. Guardar cambios en DB antes de borrar los archivos anteriores
             await GymApi.update(editingGym.id, updateData);
+
+            // 4. Eliminar automáticamente de Cloudinary el logo/fondo anterior
+            if (selectedLogo && previousLogoUrl && previousLogoUrl !== logoUrl) {
+                await CloudinaryApi.delete(previousLogoUrl, 'image');
+            }
+
+            if ((removeFondo || selectedFondo) && previousFondoUrl && previousFondoUrl !== fondoInicioCelularUrl) {
+                await CloudinaryApi.delete(previousFondoUrl, 'image');
+            }
+
             showSuccess("Gimnasio actualizado correctamente.");
             closeEditModal();
             onSuccess?.(); // Recargar lista
         } catch (error: any) {
-            const msg = error.response?.data?.error || "Error al actualizar gimnasio";
+            // Si falló el guardado en DB, limpiamos cualquier imagen nueva que ya se haya subido
+            if (uploadedNewLogoUrl) {
+                await CloudinaryApi.delete(uploadedNewLogoUrl, 'image');
+            }
+            if (uploadedNewFondoUrl) {
+                await CloudinaryApi.delete(uploadedNewFondoUrl, 'image');
+            }
+            const msg = error.response?.data?.error || error.message || "Error al actualizar gimnasio";
             showError(msg);
         } finally {
             setLoading(false);

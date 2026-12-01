@@ -6,6 +6,7 @@ export interface CreateUserDTO {
     nombre: string;
     apellido: string;
     contraseña: string;
+    caracteristica?: string;
     telefono?: string;
     gmail?: string;
     fechaNacimiento?: string;
@@ -30,6 +31,8 @@ export interface LoginResponse {
         nombre: string;
         apellido: string;
         rol: string;
+        caracteristica?: string;
+        telefono?: string;
         gmail?: string;
         fotoPerfil?: string;
         fcmTokens?: string[];

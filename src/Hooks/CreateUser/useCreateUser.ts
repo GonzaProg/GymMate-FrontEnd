@@ -3,6 +3,7 @@ import { useAuthUser } from "../Auth/useAuthUser";
 import { AuthApi, type CreateUserDTO } from "../../API/Auth/AuthApi";
 import { showSuccess, showError } from "../../Helpers/Alerts";
 import { useGymConfig } from "../../Context/GymConfigContext";
+import { sanitizeAreaCode, sanitizePhoneNumber } from "../../Helpers/PhoneUtils";
 
 export const useCreateUser = () => {
 
@@ -15,6 +16,7 @@ export const useCreateUser = () => {
     nombre: "",
     apellido: "",
     contraseña: "",
+    caracteristica: "",
     telefono: "",
     gmail: "",
     fechaNacimiento: "",
@@ -24,9 +26,15 @@ export const useCreateUser = () => {
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
+    const { name, value } = e.target;
+    setFormData((prev) => {
+      if (name === "caracteristica") {
+        return { ...prev, caracteristica: sanitizeAreaCode(value) };
+      }
+      if (name === "telefono") {
+        return { ...prev, telefono: sanitizePhoneNumber(value, prev.caracteristica || "") };
+      }
+      return { ...prev, [name]: value };
     });
   };
 
@@ -39,6 +47,21 @@ export const useCreateUser = () => {
     // Validar formato DNI
     if (!/^\d+$/.test(formData.dni)) {
       return showError("El DNI debe contener solo números.");
+    }
+
+    // Validar teléfono (opcional, pero si se completa debe tener característica y número válidos)
+    const carLimpia = sanitizeAreaCode(formData.caracteristica || "");
+    const telLimpio = sanitizePhoneNumber(formData.telefono || "", carLimpia);
+    const tieneAlgunCampoTel = Boolean(carLimpia || telLimpio);
+
+    if (tieneAlgunCampoTel) {
+      if (!carLimpia || !telLimpio) {
+        return showError("⚠️ Completa tanto la característica como el número de teléfono.");
+      }
+      const totalDigitos = `${carLimpia}${telLimpio}`.length;
+      if (carLimpia.length < 2 || totalDigitos < 10 || totalDigitos > 13) {
+        return showError("⚠️ El teléfono debe tener 10 dígitos (característica sin 0 + número sin 15). Ej: 3445 458767 o 343 4527343.");
+      }
     }
 
     // Validar formato Gmail
@@ -55,7 +78,7 @@ export const useCreateUser = () => {
 
     try {
       // INYECTAR EL CÓDIGO DEL GIMNASIO AL CREAR
-      const dataToSend: any = {
+      const dataToSend: CreateUserDTO = {
         ...formData,
         codigoGym: gymCode || undefined,
       };
@@ -65,8 +88,12 @@ export const useCreateUser = () => {
         delete dataToSend.fechaNacimiento;
       }
 
-      // No enviar telefono si está vacío
-      if (!dataToSend.telefono) {
+      // Enviar característica y teléfono limpios por separado si se completaron
+      if (tieneAlgunCampoTel) {
+        dataToSend.caracteristica = carLimpia;
+        dataToSend.telefono = telLimpio;
+      } else {
+        delete dataToSend.caracteristica;
         delete dataToSend.telefono;
       }
 
