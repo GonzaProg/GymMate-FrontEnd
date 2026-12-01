@@ -3,6 +3,7 @@ import { AppStyles } from "../../Styles/AppStyles";
 import { useManualReceipt } from "../../Hooks/Planes/useReciboManual";
 import { Card } from "../../Components/UI/Card";
 import { Search, FileText, AlertTriangle, Send, Receipt, X, Download } from "lucide-react";
+import { formatPhoneDisplay } from "../../Helpers/PhoneUtils";
 
 export const ManualReceipt = () => {
     const [showReceiptModal, setShowReceiptModal] = useState(false);
@@ -217,7 +218,7 @@ export const ManualReceipt = () => {
                             </button>
                             
                             <p className="text-center text-sm text-gray-500 mt-4 flex items-center justify-center gap-1">
-                                Se enviará al número: {alumnoSeleccionado.telefono || <span className="inline-flex items-center gap-1 ml-1 text-yellow-500/90 font-medium">No registrado <AlertTriangle className="w-4 h-4" /></span>}
+                                Se enviará al número: {formatPhoneDisplay(alumnoSeleccionado.caracteristica, alumnoSeleccionado.telefono) || <span className="inline-flex items-center gap-1 ml-1 text-yellow-500/90 font-medium">No registrado <AlertTriangle className="w-4 h-4" /></span>}
                             </p>
                         </div>
                     </Card>

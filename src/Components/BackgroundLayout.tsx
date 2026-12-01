@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 interface BackgroundLayoutProps {
   children: React.ReactNode;
   className?: string;
+  snowOnTop?: boolean;
 }
 
 interface SnowflakeConfig {
@@ -74,38 +75,8 @@ const generateSnowflakes = (count: number): SnowflakeConfig[] => {
   });
 };
 
-// 1. ICONO COPO DE NIEVE
-const SnowflakeIcon = ({
-  size,
-  variant,
-  spinDuration,
-  spinReverse,
-}: {
-  size: number;
-  variant: 'detailed' | 'simple';
-  spinDuration: number;
-  spinReverse: boolean;
-}) => (
-  <svg
-    aria-hidden="true"
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth={variant === 'detailed' ? '1.35' : '1.6'}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    style={{
-      display: 'block',
-      width: `${size}px`,
-      height: `${size}px`,
-      transformOrigin: 'center',
-      animation: `snowSpin ${spinDuration}s linear infinite ${spinReverse ? 'reverse' : 'normal'}`,
-    }}
-  >
-    <circle cx="12" cy="12" r={variant === 'detailed' ? '2.4' : '1.8'} fill="currentColor" opacity="0.22" stroke="none" />
-    <circle cx="12" cy="12" r={variant === 'detailed' ? '1.1' : '0.9'} fill="currentColor" stroke="none" />
-
+const SnowflakeBranches = ({ variant }: { variant: 'detailed' | 'simple' }) => (
+  <>
     {SNOWFLAKE_ANGLES.map((angle) => (
       <g key={angle} transform={`rotate(${angle} 12 12)`}>
         {variant === 'detailed' ? (
@@ -122,10 +93,65 @@ const SnowflakeIcon = ({
         )}
       </g>
     ))}
+  </>
+);
+
+// 1. ICONO COPO DE NIEVE
+const SnowflakeIcon = ({
+  size,
+  variant,
+  spinDuration,
+  spinReverse,
+  withContrastHalo,
+}: {
+  size: number;
+  variant: 'detailed' | 'simple';
+  spinDuration: number;
+  spinReverse: boolean;
+  withContrastHalo?: boolean;
+}) => (
+  <svg
+    aria-hidden="true"
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    style={{
+      display: 'block',
+      width: `${size}px`,
+      height: `${size}px`,
+      transformOrigin: 'center',
+      animation: `snowSpin ${spinDuration}s linear infinite ${spinReverse ? 'reverse' : 'normal'}`,
+    }}
+  >
+    {/* Contorno celeste suave para mantener contraste sobre fondos claros (ej. eeSantaStudentHome) */}
+    {withContrastHalo && (
+      <g
+        stroke="rgba(3, 105, 161, 0.55)"
+        strokeWidth={variant === 'detailed' ? '2.8' : '3.0'}
+      >
+        <SnowflakeBranches variant={variant} />
+      </g>
+    )}
+
+    <circle cx="12" cy="12" r={variant === 'detailed' ? '2.4' : '1.8'} fill="currentColor" opacity="0.22" stroke="none" />
+    <circle cx="12" cy="12" r={variant === 'detailed' ? '1.1' : '0.9'} fill="currentColor" stroke="none" />
+
+    <g
+      stroke="currentColor"
+      strokeWidth={variant === 'detailed' ? '1.35' : '1.6'}
+    >
+      <SnowflakeBranches variant={variant} />
+    </g>
   </svg>
 );
 
-export const BackgroundLayout: React.FC<BackgroundLayoutProps> = ({ children, className = '' }) => {
+export const BackgroundLayout: React.FC<BackgroundLayoutProps> = ({
+  children,
+  className = '',
+  snowOnTop = false,
+}) => {
   // Mobile first para evitar lag en celulares
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : true
@@ -142,11 +168,11 @@ export const BackgroundLayout: React.FC<BackgroundLayoutProps> = ({ children, cl
   }, []);
 
   // Celulares: 24 copos livianos; Escritorio: 48 copos para cubrir pantallas anchas
-  const snowflakes = useMemo(() => generateSnowflakes(isMobile ? 24 : 48), [isMobile]);
+  const snowflakes = useMemo(() => generateSnowflakes(isMobile ? 14 : 38), [isMobile]);
 
   return (
     <div style={styles.container} className={className}>
-      {/* --- CAPA 0: NEON AURORA ANIMADA + LLUVIA DE NIEVE NAVIDEÑA --- */}
+      {/* --- CAPA 0: NEON AURORA ANIMADA + NEBULOSA --- */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
         {/* Auroras */}
         <div style={styles.auroraNorth}></div>
@@ -154,44 +180,49 @@ export const BackgroundLayout: React.FC<BackgroundLayoutProps> = ({ children, cl
         <div style={styles.auroraEast}></div>
         <div style={styles.auroraWest}></div>
 
-        {/* 2. LLUVIA DE COPOS DE NIEVE */}
-        <div style={styles.snowContainer} aria-hidden="true">
-          {snowflakes.map((flake) => {
-            const swayStyle: SwayCSSProperties = {
-              '--sway-distance': `${flake.swayDistance}px`,
-              animation: `snowSway ${flake.swayDuration}s ease-in-out ${flake.swayDelay}s infinite alternate`,
-            };
-
-            return (
-              <div
-                key={flake.id}
-                style={{
-                  ...styles.snowflakeFaller,
-                  left: `${flake.left}%`,
-                  opacity: flake.opacity,
-                  color: flake.color,
-                  animation: `snowFall ${flake.fallDuration}s linear ${flake.fallDelay}s infinite`,
-                }}
-              >
-                <div style={swayStyle}>
-                  <SnowflakeIcon
-                    size={flake.size}
-                    variant={flake.variant}
-                    spinDuration={flake.spinDuration}
-                    spinReverse={flake.spinReverse}
-                  />
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
         {/* Nebulosa central */}
         <div style={styles.nebula}></div>
       </div>
 
+      {/* --- CAPA DE COPOS DE NIEVE --- */}
+      <div
+        style={styles.snowContainer}
+        className={snowOnTop ? 'z-20' : 'z-0'}
+        aria-hidden="true"
+      >
+        {snowflakes.map((flake) => {
+          const swayStyle: SwayCSSProperties = {
+            '--sway-distance': `${flake.swayDistance}px`,
+            animation: `snowSway ${flake.swayDuration}s ease-in-out ${flake.swayDelay}s infinite alternate`,
+          };
+
+          return (
+            <div
+              key={flake.id}
+              style={{
+                ...styles.snowflakeFaller,
+                left: `${flake.left}%`,
+                opacity: flake.opacity,
+                color: flake.color,
+                animation: `snowFall ${flake.fallDuration}s linear ${flake.fallDelay}s infinite`,
+              }}
+            >
+              <div style={swayStyle}>
+                <SnowflakeIcon
+                  size={flake.size}
+                  variant={flake.variant}
+                  spinDuration={flake.spinDuration}
+                  spinReverse={flake.spinReverse}
+                  withContrastHalo={snowOnTop}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
       {/* --- CAPA 1: CONTENIDO REAL --- */}
-      <div className="relative z-10 flex-1 flex flex-col w-full h-full">
+      <div className={`relative ${snowOnTop ? '' : 'z-10'} flex-1 flex flex-col w-full h-full`}>
         {children}
       </div>
 

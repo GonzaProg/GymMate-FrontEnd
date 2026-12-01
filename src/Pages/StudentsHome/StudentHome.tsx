@@ -18,7 +18,6 @@ import { App as CapacitorApp } from '@capacitor/app';
 import { showError } from "../../Helpers/Alerts";
 import MpLogo from "../../assets/MP_RGB_HANDSHAKE_color_horizontal.svg";
 import { ChristmasCardDecor } from "../../Components/StudentsHome/ChristmasCardDecor";
-import AnilloStudentHome from "../../assets/Navidad/AnilloStudentHome.svg";
 import eeSantaStudentHome from "../../assets/Navidad/eeSantaStudentHome.jpg";
 
 export const StudentHome = ({ currentUser }: { currentUser: any }) => {
@@ -192,8 +191,6 @@ export const StudentHome = ({ currentUser }: { currentUser: any }) => {
                             <div key={plan.userPlanId} className={`bg-black/50 p-5 rounded-3xl shadow-xl relative overflow-hidden group border border-white/5`}>
                                 <ChristmasCardDecor variant="planes" />
                                 
-                                <img src={AnilloStudentHome} alt="AnilloStudentHome" className="absolute top-6 right-6 w-20 h-20 z-10" />
-
                                 <div className="relative z-10">
                                 {/* Cabecera de la tarjeta */}
                                 <div className="flex items-center gap-4 mb-6">
@@ -468,7 +465,7 @@ export const StudentHome = ({ currentUser }: { currentUser: any }) => {
             
             <div className="px-4 space-y-6">
                 {/* FRASE MOTIVADORA DEL DÍA */}
-            <div className={`${AppStyles.glassCard.replace("bg-gray-900/80", "bg-black/50")} relative overflow-visible border-green-500/20 shadow-lg shadow-green-500/20 mb-20`}>
+            <div className={`${AppStyles.glassCard.replace("bg-gray-900/80", "bg-black/50")} relative z-10 overflow-visible border-green-500/20 shadow-lg shadow-green-500/20 mb-20`}>
                 <ChristmasCardDecor variant="frase" />
                 <div className="flex flex-col gap-4 relative z-10">
                     <div className="flex items-start gap-3">
@@ -507,7 +504,7 @@ export const StudentHome = ({ currentUser }: { currentUser: any }) => {
             <img
                 src={eeSantaStudentHome}
                 alt="eeSantaStudentHome"
-                className="absolute -bottom-10 left-0 w-94 h-94 z-2 pointer-events-none"
+                className="absolute -bottom-10 left-0 w-94 h-94 z-0 pointer-events-none"
                 style={{
                     WebkitMaskImage:
                         "linear-gradient(to bottom, transparent 0%, black 30%, black 100%, transparent 100%)",

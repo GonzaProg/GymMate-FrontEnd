@@ -50,11 +50,33 @@ export const CreateUser = () => {
                     
                     {/* Fila 3 */}
                     <div>
-                        <Input 
-                            label="Teléfono" type="tel" name="telefono" value={formData.telefono} onChange={handleChange} 
-                            className={AppStyles.inputDark} labelClassName={AppStyles.label}
-                        />
-                        <span className="text-[12px] text-gray-400 mt-1 block ml-1">Sin espacios, sin 15, con característica, ej: 3445123456</span>
+                        <label className={AppStyles.label}>Teléfono</label>
+                        <div className="flex items-center gap-2">
+                            <span className="shrink-0 px-2 text-gray-400 font-medium">+54</span>
+                            <div className="w-24 shrink-0">
+                                <Input
+                                    placeholder="Caract."
+                                    type="tel"
+                                    name="caracteristica"
+                                    maxLength={4}
+                                    value={formData.caracteristica || ""}
+                                    onChange={handleChange}
+                                    className={`${AppStyles.inputDark} text-center`}
+                                />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                                <Input
+                                    placeholder="Número"
+                                    type="tel"
+                                    name="telefono"
+                                    maxLength={10}
+                                    value={formData.telefono || ""}
+                                    onChange={handleChange}
+                                    className={AppStyles.inputDark}
+                                />
+                            </div>
+                        </div>
+                        <span className="text-[12px] text-gray-400 mt-1 block ml-1">Sin 0 ni 15 (10 dígitos). Ej: 3445 458767 o 343 4527343</span>
                     </div>
                     <Input 
                         label="Fecha Nacimiento" type="date" name="fechaNacimiento" value={formData.fechaNacimiento} onChange={handleChange} 

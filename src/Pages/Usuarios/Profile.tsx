@@ -7,6 +7,7 @@ import { AppStyles } from "../../Styles/AppStyles";
 import { ProfileStyles } from "../../Styles/ProfileStyles"; 
 import { formatearFechaUTC } from "../../Helpers/DateUtils";
 import { getCurrentAppVersion } from "../../Config/AppVersion";
+import { formatPhoneDisplay, sanitizeAreaCode, sanitizePhoneNumber } from "../../Helpers/PhoneUtils";
 import { Camera, Edit2, Lock, AlertTriangle, ChevronDown, ChevronUp, LogOut } from "lucide-react";
 import { ChristmasCardDecor } from "../../Components/StudentsHome/ChristmasCardDecor";
 import PerfilNavidad from "../../assets/Navidad/PerfilNavidad.jpg"
@@ -121,13 +122,36 @@ export const Profile = ({ isMobile = false }: ProfileProps) => {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label className={AppStyles.label}>Teléfono</label>
-                            <Input 
-                                value={editForm.telefono || ""} 
-                                onChange={e => handleEditChange('telefono', e.target.value)} 
-                                className={AppStyles.inputDark} 
-                                labelClassName={AppStyles.label}
-                                placeholder="Ej: 3445 123456"
-                            />
+                            <div className="flex items-center gap-2">
+                                <span className="shrink-0 px-2 text-gray-400 font-medium">+54</span>
+                                <div className="w-24 shrink-0">
+                                    <Input 
+                                        placeholder="Caract." 
+                                        type="tel" 
+                                        maxLength={4}
+                                        value={editForm.caracteristica || ""} 
+                                        onChange={(e) => {
+                                            const val = sanitizeAreaCode(e.target.value);
+                                            handleEditChange('caracteristica', val);
+                                        }} 
+                                        className={`${AppStyles.inputDark} text-center`} 
+                                    />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                    <Input 
+                                        placeholder="Número" 
+                                        type="tel" 
+                                        maxLength={10}
+                                        value={editForm.telefono || ""} 
+                                        onChange={(e) => {
+                                            const val = sanitizePhoneNumber(e.target.value, editForm.caracteristica || "");
+                                            handleEditChange('telefono', val);
+                                        }} 
+                                        className={AppStyles.inputDark} 
+                                    />
+                                </div>
+                            </div>
+                            <span className="text-[13px] text-gray-400 mt-1.5 block ml-1">Sin 0 ni 15 (10 dígitos). Ej: 3445 458767 o 343 4527343</span>
                         </div>
                         <div>
                             <label className={AppStyles.label}>Gmail</label>
@@ -184,10 +208,10 @@ export const Profile = ({ isMobile = false }: ProfileProps) => {
                             <span className="text-white font-mono font-bold text-lg">{userData.dni}</span>
                         </div>
 
-                        {userData.telefono && (
+                        {(userData.caracteristica || userData.telefono) && (
                             <div className="bg-white/5 border border-white/10 px-4 py-3 rounded-xl flex flex-col justify-center items-center w-full md:w-auto md:min-w-[140px]">
                                 <span className="text-[10px] uppercase text-gray-500 font-bold tracking-wider mb-1">Teléfono</span>
-                                <span className="text-white font-medium">{userData.telefono}</span>
+                                <span className="text-white font-medium">{formatPhoneDisplay(userData.caracteristica, userData.telefono)}</span>
                             </div>
                         )}
 

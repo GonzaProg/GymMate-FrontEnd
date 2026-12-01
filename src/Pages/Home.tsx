@@ -413,7 +413,7 @@ export const Home = () => {
 
   return (
     // Vista Alumno - Vista desde Celular
-    <BackgroundLayout>
+    <BackgroundLayout snowOnTop={activeSlide === 0}>
       
         <NavbarSuperior />
 
