@@ -1,7 +1,7 @@
 import { AppStyles } from "../../Styles/AppStyles";
 import { ToggleSwitch } from "../../Components/UI/ToggleSwitch";
 import { usePreferences } from "../../Hooks/Config/usePreferences";
-import { Settings, Bot, Save, Monitor, Package, Lock, CreditCard, Users } from "lucide-react";
+import { Settings, Bot, Save, Monitor, Package, Lock, CreditCard, Users, Megaphone } from "lucide-react";
 
 export const Preferences = () => {
     const { 
@@ -10,6 +10,8 @@ export const Preferences = () => {
         autoReceipts, toggleReceipts,
         birthdayMessage, setBirthdayMessage, saveBirthdayMessage, savingMessage,
         inactivityMessage, setInactivityMessage, saveInactivityMessage, savingInactivityMessage,
+        navidadMessage, setNavidadMessage, saveNavidadMessage, savingNavidadMessage,
+        anioNuevoMessage, setAnioNuevoMessage, saveAnioNuevoMessage, savingAnioNuevoMessage,
         showFinancialMetrics, setShowFinancialMetrics,
         moduloAsistencia, toggleAsistencia,
         passwordCurrent, setPasswordCurrent,
@@ -126,6 +128,76 @@ export const Preferences = () => {
                                         className="bg-green-600 hover:bg-green-500 text-white text-xs font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2"
                                     >
                                         {savingInactivityMessage ? 'Guardando...' : <span className="flex items-center justify-center gap-2"><Save className="w-4 h-4" /> Guardar Mensaje</span>}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    {/* SECCIÓN: PLANTILLAS DE NOTIFICACIONES MASIVAS */}
+                    <div className={AppStyles.glassCard}>
+                        <h3 className="text-xl font-bold text-white mb-6 border-b border-white/10 pb-4 flex items-center gap-2">
+                            <Megaphone className="w-6 h-6 text-emerald-400" /> Mensajes Predefinidos de Fiestas
+                        </h3>
+
+                        <div className="space-y-6">
+                            <p className="text-gray-400 text-sm">
+                                Plantillas rápidas disponibles para autocompletar al enviar notificaciones masivas del gimnasio (Tablón y Push).
+                            </p>
+
+                            {/* Navidad */}
+                            <div className="ml-1 pl-4 border-l-2 border-emerald-500/30">
+                                <label className="block text-gray-300 text-sm font-bold mb-2">
+                                    🎄 Mensaje de Navidad:
+                                </label>
+                                <div className="text-xs text-gray-500 mb-2">
+                                    Puedes usar <span className="text-green-400">{`{gym}`}</span> para insertar automáticamente el nombre del gimnasio.
+                                    <span className="italic opacity-70 ml-1">(Máx. 500 caracteres).</span>
+                                </div>
+                                <textarea
+                                    maxLength={500}
+                                    value={navidadMessage}
+                                    onChange={(e) => setNavidadMessage(e.target.value)}
+                                    className="w-full bg-gray-900/50 text-white p-3 rounded-lg border border-white/10 focus:border-green-500 focus:ring-1 focus:ring-green-500 transition-all text-sm h-32 resize-none"
+                                    placeholder={`¡Feliz Navidad! 🎄✨\n\nDesde {gym} te deseamos una hermosa Nochebuena rodeado de tus seres queridos. ¡Gracias por entrenar con nosotros este año! 💪🎅`}
+                                />
+                                <div className="flex items-center justify-between mt-2">
+                                    <span className="text-xs text-gray-500">{navidadMessage.length}/500</span>
+                                    <button
+                                        onClick={saveNavidadMessage}
+                                        disabled={savingNavidadMessage}
+                                        className="bg-green-600 hover:bg-green-500 text-white text-xs font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2"
+                                    >
+                                        {savingNavidadMessage ? 'Guardando...' : <span className="flex items-center justify-center gap-2"><Save className="w-4 h-4" /> Guardar Navidad</span>}
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* Año Nuevo */}
+                            <div className="ml-1 pl-4 border-l-2 border-amber-500/30">
+                                <label className="block text-gray-300 text-sm font-bold mb-2">
+                                    🎆 Mensaje de Año Nuevo:
+                                </label>
+                                <div className="text-xs text-gray-500 mb-2">
+                                    Puedes usar <span className="text-green-400">{`{gym}`}</span> para insertar automáticamente el nombre del gimnasio.
+                                    <span className="italic opacity-70 ml-1">(Máx. 500 caracteres).</span>
+                                </div>
+                                <textarea
+                                    maxLength={500}
+                                    value={anioNuevoMessage}
+                                    onChange={(e) => setAnioNuevoMessage(e.target.value)}
+                                    className="w-full bg-gray-900/50 text-white p-3 rounded-lg border border-white/10 focus:border-amber-500 focus:ring-1 focus:ring-amber-500 transition-all text-sm h-32 resize-none"
+                                    placeholder={`¡Feliz Año Nuevo! 🎆🥂\n\nDesde {gym} te deseamos un excelente comienzo de año lleno de salud, energía y nuevas metas cumplidas. ¡Nos vemos entrenando! 💪✨`}
+                                />
+                                <div className="flex items-center justify-between mt-2">
+                                    <span className="text-xs text-gray-500">{anioNuevoMessage.length}/500</span>
+                                    <button
+                                        onClick={saveAnioNuevoMessage}
+                                        disabled={savingAnioNuevoMessage}
+                                        className="bg-green-600 hover:bg-green-500 text-white text-xs font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2"
+                                    >
+                                        {savingAnioNuevoMessage ? 'Guardando...' : <span className="flex items-center justify-center gap-2"><Save className="w-4 h-4" /> Guardar Año Nuevo</span>}
                                     </button>
                                 </div>
                             </div>

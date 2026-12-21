@@ -30,6 +30,8 @@ export interface GymPreferencesDTO {
     envioAutomaticoRecibos?: boolean;
     mensajeCumpleanos?: string;
     mensajeInactividad?: string;
+    mensajeNavidad?: string;
+    mensajeAnioNuevo?: string;
     moduloAsistencia?: boolean;
     finanzasPassword?: string;
     mpAccessToken?: string;
