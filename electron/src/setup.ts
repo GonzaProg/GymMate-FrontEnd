@@ -98,9 +98,8 @@ export class ElectronCapacitorApp {
   }
 
   async init(): Promise<void> {
-    const icon = nativeImage.createFromPath(
-      join(app.getAppPath(), 'assets', process.platform === 'win32' ? 'appIcon.ico' : 'appIcon.png')
-    );
+    const iconPath = join(app.getAppPath(), 'assets', process.platform === 'win32' ? 'gymmate.ico' : 'gymmate.png');
+    const icon = nativeImage.createFromPath(iconPath);
     this.mainWindowState = windowStateKeeper({
       defaultWidth: 1000,
       defaultHeight: 800,
@@ -108,7 +107,7 @@ export class ElectronCapacitorApp {
     // Setup preload script path and construct our main window.
     const preloadPath = join(__dirname, 'preload.js');
     this.MainWindow = new BrowserWindow({
-      icon: join(__dirname, '../assets/gimmate.png'),
+      icon: iconPath,
       show: false,
       x: this.mainWindowState.x,
       y: this.mainWindowState.y,

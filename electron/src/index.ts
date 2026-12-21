@@ -38,42 +38,44 @@ if (electronIsDev) {
 }
 
 // --- CONFIGURACIÓN DE AUTO-UPDATER ---
-// Esto define cómo se comporta el actualizador
-autoUpdater.autoDownload = true; // Descarga la actualización automáticamente
-autoUpdater.allowPrerelease = false; // Solo versiones estables
+// En Microsoft Store (AppX/MSIX) las actualizaciones las gestiona automáticamente la Store.
+// Desactivar electron-updater cuando process.windowsStore es true es obligatorio para certificación.
+const isWindowsStore = Boolean(process.windowsStore);
 
-// Eventos para monitorear la actualización (útil para logs)
-autoUpdater.on('checking-for-update', () => {
-  console.log('Buscando actualizaciones...');
-});
+if (!isWindowsStore) {
+  autoUpdater.autoDownload = true; // Descarga la actualización automáticamente (solo builds fuera de Store)
+  autoUpdater.allowPrerelease = false; // Solo versiones estables
 
-autoUpdater.on('update-available', (info) => {
-  console.log('Actualización disponible:', info.version);
-});
+  autoUpdater.on('checking-for-update', () => {
+    console.log('Buscando actualizaciones...');
+  });
 
-autoUpdater.on('update-not-available', () => {
-  console.log('La app está actualizada.');
-});
+  autoUpdater.on('update-available', (info) => {
+    console.log('Actualización disponible:', info.version);
+  });
 
-autoUpdater.on('error', (err) => {
-  console.error('Error en el actualizador:', err);
-});
+  autoUpdater.on('update-not-available', () => {
+    console.log('La app está actualizada.');
+  });
 
-autoUpdater.on('download-progress', (progressObj) => {
-  console.log(`Descargando: ${progressObj.percent.toFixed(2)}%`);
-});
+  autoUpdater.on('error', (err) => {
+    console.error('Error en el actualizador:', err);
+  });
 
-// Cuando la actualización ya se descargó aviamos al Front
-autoUpdater.on('update-downloaded', (info) => {
-  console.log('Actualización descargada. Esperando reinicio...');
-  
-  // BUSCAMOS LA VENTANA Y ENVIAMOS EL AVISO
-  const win = myCapacitorApp.getMainWindow();
-  if (win) {
-    // Enviamos un evento llamado 'update_ready' al Frontend
-    win.webContents.send('update_ready');
-  }
-});
+  autoUpdater.on('download-progress', (progressObj) => {
+    console.log(`Descargando: ${progressObj.percent.toFixed(2)}%`);
+  });
+
+  // Cuando la actualización ya se descargó avisamos al Front
+  autoUpdater.on('update-downloaded', (info) => {
+    console.log('Actualización descargada. Esperando reinicio...', info.version);
+
+    const win = myCapacitorApp.getMainWindow();
+    if (win) {
+      win.webContents.send('update_ready');
+    }
+  });
+}
 // Run Application
 (async () => {
   // Wait for electron app to be ready.
@@ -89,7 +91,7 @@ autoUpdater.on('update-downloaded', (info) => {
   if (win) {
     win.setAutoHideMenuBar(true); // Oculta la barra pero permite verla con la tecla 'Alt'
     win.setMenuBarVisibility(false); // Asegura que inicie oculta
-    
+
     // Interceptar enlaces con target="_blank" para abrirlos en el navegador del sistema operativo
     win.webContents.setWindowOpenHandler(({ url }) => {
       if (url.startsWith('http') || url.startsWith('https')) {
@@ -100,30 +102,30 @@ autoUpdater.on('update-downloaded', (info) => {
     });
   }
 
-  if (!electronIsDev) {
-    autoUpdater.checkForUpdatesAndNotify();
-  }
-})();
+    if (!electronIsDev && !isWindowsStore) {
+      autoUpdater.checkForUpdatesAndNotify();
+    }
+  }) ();
 
-// Handle when all of our windows are close (platforms have their own expectations).
-app.on('window-all-closed', function () {
-  // On OS X it is common for applications and their menu bar
-  // to stay active until the user quits explicitly with Cmd + Q
-  if (process.platform !== 'darwin') {
-    app.quit();
-  }
-});
+  // Handle when all of our windows are close (platforms have their own expectations).
+  app.on('window-all-closed', function () {
+    // On OS X it is common for applications and their menu bar
+    // to stay active until the user quits explicitly with Cmd + Q
+    if (process.platform !== 'darwin') {
+      app.quit();
+    }
+  });
 
-// When the dock icon is clicked.
-app.on('activate', async function () {
-  // On OS X it's common to re-create a window in the app when the
-  // dock icon is clicked and there are no other windows open.
-  if (myCapacitorApp.getMainWindow().isDestroyed()) {
-    await myCapacitorApp.init();
-  }
-});
+  // When the dock icon is clicked.
+  app.on('activate', async function () {
+    // On OS X it's common to re-create a window in the app when the
+    // dock icon is clicked and there are no other windows open.
+    if (myCapacitorApp.getMainWindow().isDestroyed()) {
+      await myCapacitorApp.init();
+    }
+  });
 
-// Place all ipc or other electron api calls and custom functionality under this line
-ipcMain.handle('get-app-version', () => {
-  return app.getVersion();
-});
+  // Place all ipc or other electron api calls and custom functionality under this line
+  ipcMain.handle('get-app-version', () => {
+    return app.getVersion();
+  });
