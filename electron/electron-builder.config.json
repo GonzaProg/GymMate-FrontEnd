@@ -1,5 +1,6 @@
 {
   "appId": "com.GymMate.app",
+  "productName": "GymMate",
   "directories": {
     "buildResources": "resources"
   },
@@ -13,19 +14,38 @@
     "provider": "github",
     "owner": "GonzaProg",
     "repo": "AleGymApp-FrontEnd"
-
   },
   "nsis": {
-    "allowElevation": true,
+    "allowElevation": false,
+    "perMachine": false,
     "oneClick": false,
     "allowToChangeInstallationDirectory": true
   },
   "win": {
-    "target": "nsis",
+    "target": [
+      {
+        "target": "appx",
+        "arch": [
+          "x64"
+        ]
+      }
+    ],
     "icon": "assets/gymmate.ico"
   },
+  "appx": {
+    "applicationId": "GymMate",
+    "displayName": "GymMate",
+    "identityName": "GonzaVsk.GymMate",
+    "publisher": "CN=721B218B-CAF3-467A-B4C6-0F1EE9BEB49C",
+    "publisherDisplayName": "GonzaVsk",
+    "backgroundColor": "#111827",
+    "languages": [
+      "es-ES"
+    ],
+    "showNameOnTiles": false
+  },
   "mac": {
-    "category": "your.app.category.type",
+    "category": "public.app-category.business",
     "target": "dmg"
   }
 }

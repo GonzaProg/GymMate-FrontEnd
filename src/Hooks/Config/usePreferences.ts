@@ -11,6 +11,8 @@ export const usePreferences = () => {
     const [autoReceipts, setAutoReceipts] = useState(true);
     const [birthdayMessage, setBirthdayMessage] = useState("");
     const [inactivityMessage, setInactivityMessage] = useState("");
+    const [navidadMessage, setNavidadMessage] = useState("");
+    const [anioNuevoMessage, setAnioNuevoMessage] = useState("");
     const [moduloAsistencia, setModuloAsistencia] = useState(true);
     const [cambiarMPAccessToken, setCambiarMPAccessToken] = useState(false);
 
@@ -44,6 +46,8 @@ export const usePreferences = () => {
     const [loading, setLoading] = useState(true);
     const [savingMessage, setSavingMessage] = useState(false);
     const [savingInactivityMessage, setSavingInactivityMessage] = useState(false);
+    const [savingNavidadMessage, setSavingNavidadMessage] = useState(false);
+    const [savingAnioNuevoMessage, setSavingAnioNuevoMessage] = useState(false);
 
     // Cargar Configuración del Backend
     useEffect(() => {
@@ -54,6 +58,8 @@ export const usePreferences = () => {
                 setAutoReceipts(data.envioAutomaticoRecibos);
                 setBirthdayMessage(data.mensajeCumpleanos || "");
                 setInactivityMessage(data.mensajeInactividad || "");
+                setNavidadMessage(data.mensajeNavidad || "");
+                setAnioNuevoMessage(data.mensajeAnioNuevo || "");
                 setModuloAsistencia(data.moduloAsistencia ?? true);
                 setCambiarMPAccessToken(data.cambiarMPAccessToken ?? false);
                 setConcurrenciaBajaMax(data.concurrenciaBajaMax ?? 8);
@@ -174,6 +180,30 @@ export const usePreferences = () => {
             showError("No se pudo guardar el mensaje de inactividad");
         } finally {
             setSavingInactivityMessage(false);
+        }
+    };
+
+    const saveNavidadMessage = async () => {
+        setSavingNavidadMessage(true);
+        try {
+            await GymApi.updatePreferences({ mensajeNavidad: navidadMessage });
+            showSuccess("Mensaje de Navidad actualizado ✅");
+        } catch (error) {
+            showError("No se pudo guardar el mensaje de Navidad");
+        } finally {
+            setSavingNavidadMessage(false);
+        }
+    };
+
+    const saveAnioNuevoMessage = async () => {
+        setSavingAnioNuevoMessage(true);
+        try {
+            await GymApi.updatePreferences({ mensajeAnioNuevo: anioNuevoMessage });
+            showSuccess("Mensaje de Año Nuevo actualizado ✅");
+        } catch (error) {
+            showError("No se pudo guardar el mensaje de Año Nuevo");
+        } finally {
+            setSavingAnioNuevoMessage(false);
         }
     };
 
@@ -298,6 +328,8 @@ export const usePreferences = () => {
         loading,
         savingMessage,
         savingInactivityMessage,
+        savingNavidadMessage,
+        savingAnioNuevoMessage,
         autoBirthday,
         autoReceipts,
         birthdayMessage,
@@ -306,6 +338,12 @@ export const usePreferences = () => {
         inactivityMessage,
         setInactivityMessage,
         saveInactivityMessage,
+        navidadMessage,
+        setNavidadMessage,
+        saveNavidadMessage,
+        anioNuevoMessage,
+        setAnioNuevoMessage,
+        saveAnioNuevoMessage,
         toggleBirthday,
         toggleReceipts,
         showFinancialMetrics,
